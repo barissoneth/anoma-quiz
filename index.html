@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Anoma Quiz • Intent Score</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --anoma-red:#ff2a6d; /* Accent */
+      --ink:#0e0e0e;       /* Primary text */
+      --muted:#6b7280;     /* Secondary text */
+      --paper:#ffffff;     /* Canvas */
+      --line-red: rgba(255,42,109,0.12);
+      --line-red-2: rgba(255,42,109,0.06);
+      --card:#ffffff;
+      --card-border:#e5e7eb;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      color:var(--ink);
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial, "Noto Sans", "Apple Color Emoji","Segoe UI Emoji", "Segoe UI Symbol", sans-serif;
+      background:
+        repeating-linear-gradient(28deg, var(--line-red) 0 1px, transparent 1px 28px),
+        repeating-linear-gradient(-28deg, var(--line-red-2) 0 1px, transparent 1px 30px),
+        var(--paper);
+      display:flex; flex-direction:column; justify-content:center;
+    }
+    .container{max-width:980px; margin:0 auto; padding:24px 20px; margin-top:60px}
+    a{color:inherit; text-decoration:none}
+
+    /* Title */
+    .site-title{ text-align:center; margin:0 auto 18px; font-family:"Space Grotesk", Inter, sans-serif; font-weight:700; font-size:clamp(28px,4.8vw,44px); letter-spacing:.02em }
+    .site-title .accent{ background:linear-gradient(90deg, var(--anoma-red), #ff6a96); -webkit-background-clip:text; background-clip:text; color:transparent }
+
+    /* Start Card */
+    .start-card{background:#fff; border:1px solid var(--card-border); border-radius:18px; padding:32px; text-align:center; box-shadow:0 10px 40px rgba(0,0,0,.06);}    
+    .start-card h1{font-family:"Space Grotesk", Inter, sans-serif; font-weight:700; font-size:clamp(36px,6vw,56px); margin:0 0 10px}
+    .start-card p{margin:0 0 16px; color:#232323}
+    .start-row{display:flex; gap:12px; justify-content:center; flex-wrap:wrap; align-items:center}
+    .btn{display:inline-flex; align-items:center; gap:10px; padding:12px 16px; border-radius:14px; font-weight:800; border:1.5px solid #111; cursor:pointer; text-decoration:none; transition:transform .08s ease, box-shadow .2s ease, background .2s ease, border-color .2s ease; box-shadow:0 8px 20px rgba(0,0,0,.18), inset 0 1px 0 rgba(255,255,255,.06); position:relative; overflow:hidden} 
+    .btn svg{width:16px;height:16px;flex:0 0 16px}
+    .btn.primary{background:linear-gradient(180deg,#000,#151515); color:#fff}
+    .btn.primary:hover{transform:translateY(-1px); box-shadow:0 10px 26px rgba(0,0,0,.24)}
+    .btn.primary:active{transform:translateY(0)}
+    .btn.pill{border-radius:9999px}
+    .btn.outline{background:#fff; color:#0e0e0e; border-color:#111}
+    .btn.dark{background:linear-gradient(180deg,#0a0a0a,#1a1a1a); color:#fff}
+    .btn:focus-visible{outline:2px solid var(--anoma-red); outline-offset:2px}
+    .input{padding:12px 14px; border:1.5px solid #1f2937; border-radius:10px; font-size:16px}
+    .file{padding:10px; border:1.5px dashed #1f2937; border-radius:10px; background:#fafafa}
+    .hint{font-size:12px; color:#666; margin-top:6px}
+
+    /* Quiz Card */
+    .panel{background:var(--card); border:1px solid var(--card-border); border-radius:16px; padding:22px}
+    .quiz-wrap{display:grid; grid-template-columns: 1.1fr .9fr; gap:18px; align-items:stretch}
+    .question{font-size:20px; font-weight:700; margin-bottom:12px}
+    .answers button{display:flex; align-items:center; justify-content:space-between; width:100%; margin:10px 0; padding:14px 16px; background:#fff; color:var(--ink); border:1.5px solid #1f2937; border-radius:12px; text-align:left; cursor:pointer; transition:background .2s ease, color .2s ease, transform .06s ease, border-color .2s ease, box-shadow .2s ease; box-shadow:0 4px 10px rgba(0,0,0,.04); font-weight:600; position:relative; overflow:hidden}
+    .answers button::before{content:""; width:10px; height:10px; border-radius:50%; background:currentColor; opacity:.35; margin-right:10px}
+    .answers button::after{content:"→"; opacity:0; transform:translateX(-4px); transition:opacity .2s ease, transform .2s ease}
+    .answers button:hover{ background:var(--anoma-red); color:#fff; border-color:var(--anoma-red); transform:translateY(-1px); box-shadow:0 8px 22px rgba(255,42,109,.25)}
+    .answers button:hover::after{opacity:1; transform:translateX(0)}
+
+    /* Result Card */
+    .result-card{position:relative; background:#fff; padding:22px; border-radius:16px; border:1px solid var(--card-border); text-align:center; overflow:hidden; height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px}
+    /* corner watermarks (keep away from center bar) */
+    .wm{position:absolute; width:36%; max-width:220px; opacity:.12; filter:saturate(1.15) contrast(1.08); pointer-events:none; z-index:0}
+    .wm.tl{top:-16px; left:-16px}
+    .wm.br{right:-16px; bottom:-16px; transform:scaleX(-1)}
+    /* subtle color wash over card */
+    .result-card::after{ content:""; position:absolute; inset:0; z-index:0; background:
+      radial-gradient(120% 120% at 20% -10%, rgba(255,42,109,.10), transparent 60%),
+      radial-gradient(120% 120% at 120% 120%, rgba(0,212,255,.08), transparent 60%);
+    }
+    .result-card .label, .result-card .user-row, .result-card .score-badge, .result-card h2{position:relative; z-index:1}
+
+    /* circular gauge */
+    .score-badge{width:170px;height:170px;margin:2px auto 6px; position:relative}
+    .score-text{position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-family:"Space Grotesk", Inter, sans-serif; font-weight:800; font-size:clamp(32px,5.5vw,48px); line-height:1}
+
+    .label{font-size:12px; letter-spacing:.22em; color:var(--muted); margin-bottom:4px; text-transform:uppercase}
+    .user-row{display:flex; gap:12px; align-items:center; justify-content:center; margin:6px 0 10px}
+    .avatar{width:56px; height:56px; border-radius:50%; object-fit:cover; border:2px solid #111; box-shadow: 0 2px 8px rgba(0,0,0,.08)}
+    .user-meta{display:flex; flex-direction:column; align-items:flex-start}
+    .user-meta .nick{font-weight:800; font-size:16px}
+    .user-meta .muted{font-size:12px; color:#6b7280}
+
+    .result-card h2{margin:6px 0 8px; font-size:22px}
+
+    .hidden{display:none}
+
+    /* Attribution */
+    .attrib{position:fixed; left:16px; bottom:14px; font-size:14px; font-weight:600; color:#444}
+    .attrib a{text-decoration:underline}
+
+    /* Micro–interactions: glass, shine & ripple */
+    .btn.glass{background: radial-gradient(120% 120% at 50% -20%, rgba(255,255,255,.12), transparent 40%), linear-gradient(180deg,#0a0a0a,#151515); border:1px solid rgba(255,255,255,.08); box-shadow: 0 12px 28px rgba(0,0,0,.25), inset 0 1px 0 rgba(255,255,255,.08)}
+    .btn.shine::after{content:""; position:absolute; inset:0; background:linear-gradient(120deg, transparent 0%, rgba(255,255,255,.18) 45%, transparent 60%); transform:translateX(-120%); transition:transform .6s ease}
+    .btn.shine:hover::after{ transform:translateX(120%) }
+    .ripple{ position:absolute; border-radius:50%; transform:scale(0); animation:ripple .6s ease-out; background:rgba(255,255,255,.45); pointer-events:none; filter:blur(.3px) }
+    @keyframes ripple{ to{ transform:scale(12); opacity:0 } }
+
+    /* Actions (buttons below the score card) */
+    .action-section{ margin-top:14px; }
+    .action-section .bar{ display:flex; justify-content:center; gap:12px; flex-wrap:wrap }
+
+    /* Responsive */
+    @media (max-width: 880px){ .quiz-wrap{grid-template-columns:1fr} }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <h2 class="site-title">Anoma <span class="accent">Community Quiz</span></h2>
+
+    <!-- START SCREEN -->
+    <section id="start" class="start-card">
+      <h1>Anoma Quiz</h1>
+      <p>Hızlıca soruları yanıtla, <strong>intent score</strong>’unu gör ve görselini indir.</p>
+
+      <div class="start-row">
+        <input id="nick" class="input" type="text" placeholder="Nickname yaz…" required>
+        <input id="pfp" class="file" type="file" accept="image/*" title="Profil görseli yükle"/>
+        <a class="btn primary pill shine" href="#quiz" onclick="startQuiz()"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3v6m0 0l2-2m-2 2l-2-2M4 20l6-6m0 0l2 2m-2-2l-2 2M18 4l2 2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Start Quiz</a>
+      </div>
+      <div class="hint">Not: İndirilen görselde nickname ve profil fotoğrafın yer alır.</div>
+    </section>
+
+    <!-- QUIZ + SCORE -->
+    <section id="quiz" class="panel quiz-wrap hidden">
+      <div>
+        <div id="quizBox"></div>
+      </div>
+      <aside id="score" class="result-card">
+        <img id="wmTL" class="wm tl" alt="Anoma logo watermark"/>
+        <img id="wmBR" class="wm br" alt="Anoma logo watermark"/>
+        <div class="label">ANOMA • INTENT SCORE</div>
+
+        <div class="user-row">
+          <img id="pfpImg" class="avatar hidden" alt="pfp"/>
+          <div class="user-meta">
+            <div class="nick" id="displayNick">—</div>
+            <div class="muted">Profile</div>
+          </div>
+        </div>
+
+        <div class="score-badge">
+          <svg viewBox="0 0 120 120" width="170" height="170">
+            <defs>
+              <linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="var(--anoma-red)"/>
+                <stop offset="100%" stop-color="#ff6a96"/>
+              </linearGradient>
+            </defs>
+            <circle cx="60" cy="60" r="54" stroke="#efefef" stroke-width="12" fill="none"></circle>
+            <circle id="progressCircle" cx="60" cy="60" r="54" stroke="url(#g)" stroke-width="12" stroke-linecap="round" fill="none" transform="rotate(-90 60 60)"></circle>
+          </svg>
+          <div id="scoreText" class="score-text">0%</div>
+        </div>
+        <h2><span id="titleName"></span>intent score: <span id="scoreValue">0</span>%</h2>
+      </aside>
+    </section>
+
+    <!-- ACTIONS BELOW -->
+    <section id="actions" class="action-section">
+      <div class="bar">
+        <a id="tw" class="btn pill dark" href="#" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none"><path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Share on X</a>
+        <a id="dl" class="btn pill outline" href="#" onclick="event.preventDefault(); downloadImage()"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3v12m0 0l-4-4m4 4l4-4M5 21h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Download PNG</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="attrib">Made by <a href="https://x.com/barissoneth" target="_blank">@barisson</a></footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <script>
+    // --- Quiz data ---
+    const ANOMA_LOGO_URL = 'https://pbs.twimg.com/profile_images/1923389396671168512/04XToCah_400x400.jpg';
+
+    const questions=[
+      {question:"Who am I? I am a small sea creature farmed on Anomage Island, often seen in aquariums or on dinner plates.",answers:["crab","shrinmp","lobster","shrimp"],correct:3},
+      {question:"Which greeting is commonly used by members of the Anoma community?",answers:["Ganoma","Gnoma","Gnomeo","Gsully"],correct:1},
+      {question:"What does EVM stand for in blockchain technology?",answers:["Ethereum Value Manager","Ethereum Virtual Machine","Ethereum Verification Model","Ethereum Vault Mechanism"],correct:1},
+      {question:"What does true composability across chains in Anoma’s ecosystem enable?",answers:["Independent operations on each blockchain without interaction","Seamless combination of actions and assets from multiple blockchains into unified workflows","Centralized control over cross-chain bridges","Single-chain token swaps only"],correct:1},
+      {question:"What is the real name of the community leader in Anoma Discord server?",answers:["thekerukeion","ASJ Heliax","Asa Sanon-Jeff","Asa Sanon-Jules"],correct:3},
+      {question:"In the context of Anoma, what does interoperability primarily enable?",answers:["Running smart contracts faster on one blockchain","Increasing token supply on a single chain","Seamless coordination and asset exchange across different blockchains","Centralized control over multiple networks"],correct:2},
+      {question:"What role does Anoma aim to play in the broader Web3 revolution?",answers:["Powering centralized trading hubs","Replacing all existing blockchains with its own chain","Building a social media network for crypto users","Creating an intent-centric infrastructure for decentralized coordination and privacy"],correct:3},
+      {question:"How does Anoma enable users to find trade partners or collaborators?",answers:["Through a centralized order book","Using matchmakers that help connect compatible intents","Through manual address sharing","By requiring users to post on substack"],correct:1},
+      {question:"Which of the following individuals is NOT a co-founder of Anoma?",answers:["Adrian Brink","Christopher Goes","Heliax Sanon","Awa Sun Yin"],correct:2},
+      {question:"Which day of the week do we have The In-tents Jam, a quest that allows mages to voice over their wildest intent centric application Idea?",answers:["Monday","Tuesday","Wednesday","Thursday"],correct:3}
+    ];
+
+    // --- State & elements ---
+    let i=0, score=0, started=false, nickname='', pfpDataUrl='';
+    const quizWrap=document.getElementById('quiz');
+    const startCard=document.getElementById('start');
+    const quizBox=document.getElementById('quizBox');
+    const pfpInput=document.getElementById('pfp');
+
+    // Read PFP as data URL
+    pfpInput.addEventListener('change', (e)=>{
+      const file=e.target.files && e.target.files[0];
+      if(!file) return;
+      const reader=new FileReader();
+      reader.onload=()=>{ pfpDataUrl = reader.result; };
+      reader.readAsDataURL(file);
+    });
+
+    // --- Actions ---
+    function startQuiz(){
+      // ensure corner watermarks ready
+      const wmTL = document.getElementById('wmTL');
+      const wmBR = document.getElementById('wmBR');
+      [wmTL, wmBR].forEach(el=>{ if(el && !el.src){ el.crossOrigin='anonymous'; el.src = ANOMA_LOGO_URL; el.onerror=()=>{ el.style.display='none'; }; }});
+
+      const nickInput = document.getElementById('nick');
+      if(!nickInput.value.trim()){
+        alert('Önce nickname gir 🙂'); return;
+      }
+      if(!pfpDataUrl){
+        alert('Profil görseli (pfp) yüklemeyi unutma.'); return;
+      }
+      nickname = nickInput.value.trim();
+      if(started) return; started=true;
+      startCard.classList.add('hidden');
+      quizWrap.classList.remove('hidden');
+      document.getElementById('titleName').textContent = nickname + "'s ";
+      document.getElementById('displayNick').textContent = nickname;
+      if(pfpDataUrl){ const img=document.getElementById('pfpImg'); img.src=pfpDataUrl; img.classList.remove('hidden'); }
+      updateGauge(0);
+      renderQ();
+      setTimeout(()=>{ document.getElementById('quiz').scrollIntoView({behavior:'smooth', block:'start'}); }, 80);
+    }
+    // expose globally for inline onclick
+    window.startQuiz = startQuiz;
+
+    function renderQ(){
+      if(i>=questions.length){ return finish(); }
+      const q=questions[i];
+      quizBox.innerHTML=`
+        <div class="question">${q.question}</div>
+        <div class="answers">${q.answers.map((ans,idx)=>`<button onclick=\"vote(${idx})\">${ans}</button>`).join('')}</div>
+      `;
+    }
+
+    function vote(selected){
+      if(selected===questions[i].correct) score+=10; i++; renderQ(); updateGauge(score);
+    }
+    window.vote = vote;
+
+    function finish(){
+      quizBox.innerHTML='<div class="panel">Quiz completed. You can share or download your intent score.</div>';
+    }
+
+    // --- Gauge / share ---
+    const circle=document.getElementById('progressCircle');
+    const scoreText=document.getElementById('scoreText');
+    const scoreValue=document.getElementById('scoreValue');
+    const C=2*Math.PI*54; if(circle){ circle.style.strokeDasharray=`${C}`; circle.style.strokeDashoffset=`${C}`; }
+
+    function updateGauge(s){
+      // Update circular gauge
+      if(scoreText) scoreText.textContent = `${s}%`;
+      if(scoreValue) scoreValue.textContent = s;
+      if(circle){ requestAnimationFrame(()=>{ circle.style.transition='stroke-dashoffset 900ms ease'; circle.style.strokeDashoffset = C * (1 - s/100); }); }
+
+      // Share text for X — clean spacing, no URL/hashtags, no dashes
+      const tw = document.getElementById('tw');
+      const line1 = `My intent score: ${s}%`;
+      const line2 = `Took the Anoma Community Quiz`;
+      const line3 = `Build intents, not chains.`;
+      const line4 = `via @barissoneth 🧙‍♂️`;
+      const text = `${line1}\n\n${line2}\n\n${line3}\n\n${line4}`;
+      const xUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}`;
+      tw.setAttribute('href', xUrl);
+    }
+
+    // --- Button ripple effect ---
+    function createRipple(e){
+      const target = e.target.closest('.btn, .answers button');
+      if(!target) return;
+      const rect = target.getBoundingClientRect();
+      const d = Math.max(rect.width, rect.height);
+      const circle = document.createElement('span');
+      circle.className = 'ripple';
+      circle.style.width = circle.style.height = d + 'px';
+      circle.style.left = (e.clientX - rect.left - d/2) + 'px';
+      circle.style.top  = (e.clientY - rect.top  - d/2) + 'px';
+      target.appendChild(circle);
+      setTimeout(()=>circle.remove(), 650);
+    }
+    document.addEventListener('click', createRipple, {passive:true});
+
+    // --- Download PNG (export mode hides buttons) ---
+    function downloadImage(){
+      const el=document.getElementById('score');
+      el.classList.add('export-mode');
+      const safeNick = (nickname||'my').toLowerCase().replace(/[^a-z0-9_\-]+/g,'_');
+      const fileName = `anoma_intent_${safeNick}_${String(score).padStart(2,'0')}.png`;
+      html2canvas(el,{
+        scale:2,
+        backgroundColor:'#ffffff',
+        useCORS:true,
+        onclone: (doc)=>{ const cloneEl = doc.getElementById('score'); cloneEl && cloneEl.classList.add('export-mode'); }
+      }).then(canvas=>{
+        const a=document.createElement('a'); a.download=fileName; a.href=canvas.toDataURL('image/png'); a.click();
+      }).finally(()=>{
+        el.classList.remove('export-mode');
+      });
+    }
+    window.downloadImage = downloadImage;
+
+    // --- Runtime smoke tests (help catch regressions) ---
+    document.addEventListener('DOMContentLoaded', ()=>{
+      console.group('Self‑tests');
+      console.assert(typeof window.startQuiz === 'function', 'startQuiz should be global');
+      console.assert(typeof window.vote === 'function', 'vote should be global');
+      console.assert(typeof window.downloadImage === 'function', 'downloadImage should be global');
+      console.assert(typeof updateGauge === 'function', 'updateGauge should exist');
+      console.assert(document.getElementById('tw'), 'Share on X button exists');
+      console.groupEnd();
+    });
+  </script>
+</body>
+</html>
